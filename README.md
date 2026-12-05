@@ -15,8 +15,13 @@ It's meant to work on any machine. If your hardware doesn't report something (no
 **Network card**
 - **Graph scale.** Shows the graph's current max in the corner.
 
+**Memory card**
+- **Swap usage.** Shows swap used/total under the gauge. Hidden if you have no swap.
+
 **Battery card**
 - **Time to full.** Shows how long until it's charged.
+- **Power draw.** Current watts in or out.
+- **Battery health.** Capacity compared to when it was new, if your battery reports it.
 
 **Everywhere**
 - **Continuous graphs.** CPU, GPU and network history keep recording in the background, so the graphs are already full when you open the tab.
@@ -55,6 +60,15 @@ caelestia shell
 
 It patches Caelestia's files rather than overwriting them, so any other changes you've made to those files are kept. Before touching anything it checks every patch applies. If one doesn't (your files are too different), it stops and changes nothing. Running it again is safe. Originals are backed up to `.performance-tab-backup/` in your Caelestia folder.
 
+## Updating
+
+```sh
+git pull
+./install.sh
+```
+
+The installer recognises older versions of this mod, removes them and installs the new one. Pass the same options and path you used the first time.
+
 ## Uninstall
 
 ```sh
@@ -71,10 +85,11 @@ Reverts the patches and removes the added files. Pass the same path if you insta
 | `modules/dashboard/performance/HeroCard.qml` | patched |
 | `modules/dashboard/performance/NetworkCard.qml` | patched |
 | `modules/dashboard/performance/BatteryTank.qml` | patched |
+| `modules/dashboard/performance/MemoryCard.qml` | patched |
 | `modules/dashboard/performance/names.js` | added |
 | `services/UsageHistory.qml` | added |
+| `services/SwapUsage.qml` | added |
 
 ## Known limitations
 
 - History starts the first time you open the Performance tab after logging in, not at login
-- **Updating:** run `./uninstall.sh` from your old copy before installing a newer version. A newer patch won't apply on top of an older one (the installer will refuse safely, it just won't upgrade in place yet)

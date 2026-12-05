@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKGROUND=true
 TARGET="$HOME/.config/quickshell/caelestia"
 
@@ -14,34 +15,45 @@ for arg in "$@"; do
         *) TARGET="$arg" ;;
     esac
 done
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 BACKUP="$TARGET/.performance-tab-backup"
 
 [[ -f "$TARGET/shell.qml" ]] || { echo "No Caelestia install found at $TARGET"; exit 1; }
 command -v patch >/dev/null || { echo "patch is required (pacman -S patch)"; exit 1; }
 
+source "$HERE/common.sh"
 cd "$TARGET"
 
-pending=()
-for p in "$HERE"/patches/*.patch; do
-    name="$(basename "$p")"
-    if patch -p1 -R --dry-run -s -f < "$p" >/dev/null 2>&1; then
-        echo "already applied: $name"
-    elif patch -p1 --dry-run -s -f < "$p" >/dev/null 2>&1; then
-        pending+=("$p")
-    else
-        echo "can't apply $name, your files differ from what this mod expects."
+conflicts() {
+    local p
+    for p in "$HERE"/patches/*.patch; do
+        applied "$p" || applies "$p" || return 0
+    done
+    return 1
+}
+
+if conflicts; then
+    old="$(installed_legacy)"
+    if [[ -n "$old" ]]; then
+        remove_legacy "$old"
+    fi
+    if conflicts; then
+        echo "Some patches can't be applied, your files differ from what this mod expects."
         echo "Nothing was changed."
         exit 1
     fi
-done
+fi
 
 mkdir -p "$BACKUP"
-for p in "${pending[@]}"; do
-    file="$(sed -n 's|^+++ b/||p' "$p" | head -n1)"
+for p in "$HERE"/patches/*.patch; do
+    if applied "$p"; then
+        echo "already applied: $(basename "$p")"
+        continue
+    fi
+    file="$(target_of "$p")"
     mkdir -p "$BACKUP/$(dirname "$file")"
     cp -n "$file" "$BACKUP/$file"
-    patch -p1 -s < "$p"
+    run_patch < "$p"
     echo "patched: $file"
 done
 
@@ -51,4 +63,5 @@ if [[ "$BACKGROUND" == false ]]; then
     sed -i 's/property bool background: true/property bool background: false/' "$TARGET/services/UsageHistory.qml"
     echo "background history: off"
 fi
-echo "Done. Reload the shell to see the changes."
+
+echo "Installed v$(cat "$HERE/VERSION"). Reload the shell to see the changes."
