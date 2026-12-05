@@ -1,7 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${1:-$HOME/.config/quickshell/caelestia}"
+BACKGROUND=true
+TARGET="$HOME/.config/quickshell/caelestia"
+
+for arg in "$@"; do
+    case "$arg" in
+        --no-background) BACKGROUND=false ;;
+        -h|--help)
+            echo "Usage: ./install.sh [--no-background] [path/to/caelestia]"
+            echo "  --no-background  only record usage history while the Performance tab is open"
+            exit 0 ;;
+        *) TARGET="$arg" ;;
+    esac
+done
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$TARGET/.performance-tab-backup"
 
@@ -34,4 +46,9 @@ for p in "${pending[@]}"; do
 done
 
 cp -r "$HERE"/files/. "$TARGET"/
+
+if [[ "$BACKGROUND" == false ]]; then
+    sed -i 's/property bool background: true/property bool background: false/' "$TARGET/services/UsageHistory.qml"
+    echo "background history: off"
+fi
 echo "Done. Reload the shell to see the changes."

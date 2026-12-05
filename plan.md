@@ -19,7 +19,9 @@ Rework of the dashboard Performance tab. It has to work on any machine (desktop 
 
 **Hard constraint:** `Cpu`, `Gpu`, `Memory`, `Storage`, `Config` and `Tokens` live in the compiled C++ plugin (`Caelestia.Services` / `Caelestia.Config`). A mod can't change them without users rebuilding the plugin. So:
 - We can't add new `Config.dashboard.performance.showX` keys. New toggles go through the installer (baked in) or our own small JSON read with `FileView`
-- Missing data (swap, GPU memory, process list) needs our own QML services, built the same way as `services/NetworkUsage.qml` (`FileView` on `/proc`, refCount, `CircularBuffer`)
+- Missing data (swap, GPU memory, process list) needs our own QML singletons (`FileView` on `/proc`, `Timer`, a plain `refCount`). `ServiceRef` only accepts C++ services, so our singletons get ref-counted by hand (`Component.onCompleted` / `onDestruction`)
+- The sparkline needs `CircularBuffer` from the root `Caelestia` module, not `Caelestia.Internal`. Import it qualified to avoid picking the wrong one
+- `NetworkUsage` is a C++ service. `services/NetworkUsage.qml` is a leftover upstream doesn't use
 - Bugs inside those services get reported upstream, not patched
 
 **Useful finds:**
@@ -36,13 +38,15 @@ Rework of the dashboard Performance tab. It has to work on any machine (desktop 
 - [x] Network graph: scale label (current max) in the top left once data comes in
 - [x] Battery: shows time to full while charging, falls back to "Charging" when UPower doesn't know yet
 - [x] Originals backed up to `perf-mod-backups/`
+- [x] HeroCard: icon ring shows temperature (fixed 100°C max, red past 90°C), temp bar replaced with a usage sparkline, temp hides when there's no sensor
+- [x] `services/UsageHistory.qml`: singleton that keeps CPU/GPU history and holds refs to Cpu, Gpu and NetworkUsage so graphs stay continuous. Respects each card's show toggle. `--no-background` installer flag turns it off
+- [x] Installer moved to `~/Github/performance-tab`, patch-based, tested install/reinstall/uninstall
 
 ## Phase 1: Fix what's there
 
-### 1.1 Stop showing usage twice in HeroCard
-- [ ] Repurpose the ring around the icon to show temperature, then drop the bar. That frees the bottom left for the sparkline
-- [ ] Ring max: 100°C as now, or configurable? (open question)
-- [ ] Temp hidden when unavailable. Needs testing to see what the C++ service returns with no sensor (NaN? 0?) since NaN also means "still loading"
+### 1.1 HeroCard
+- [x] Done (see above)
+- [ ] Test on a machine with no temp sensor to confirm the C++ service gives NaN or 0 there
 
 ### 1.2 Storage
 - [ ] Report the `mount` label issue upstream with a screenshot
@@ -65,8 +69,7 @@ Rework of the dashboard Performance tab. It has to work on any machine (desktop 
 - [ ] Hidden when SwapTotal is 0
 
 ### 3.2 Sparklines on CPU/GPU
-- [ ] Small QML service: two `CircularBuffer`s, filled from `Cpu.percentage` / `Gpu.percentage` every `resourceUpdateInterval`, refCounted
-- [ ] `SparklineItem` in the HeroCard bottom-left (after 1.1), same slide animation as the network card
+- [x] Done
 
 ## Phase 4: Top processes card (new)
 
@@ -87,8 +90,8 @@ Dropped, it's already in the battery popout.
 
 1. Is Phase 6 worth doing at all? If yes, which GPU vendors?
 2. Where does the processes card go? A third row in the main column, or does it replace something? Needs a layout mock before building
-3. How do new toggles work without Config keys: baked in by the installer, or our own JSON file?
-4. Temperature ring max: fixed 100°C or configurable?
+3. ~~Toggles~~: decided, installer flags
+4. ~~Temp max~~: decided, fixed 100°C
 5. Changes to upstream files vs new files: how much can be done as new files so the installer (and later the plugin) stays clean?
 
 ## Test matrix
