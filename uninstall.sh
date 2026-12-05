@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${1:-$HOME/.config/quickshell/caelestia}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET="${1:-$HOME/.config/quickshell/caelestia}"
 
+source "$HERE/common.sh"
 cd "$TARGET"
 
-for p in "$HERE"/patches/*.patch; do
-    if patch -p1 -R --dry-run -s -f < "$p" >/dev/null 2>&1; then
-        patch -p1 -R -s < "$p"
+if current_installed; then
+    for p in "$HERE"/patches/*.patch; do
+        run_patch -R < "$p"
         echo "reverted: $(basename "$p")"
+    done
+else
+    old="$(installed_legacy)"
+    if [[ -n "$old" ]]; then
+        remove_legacy "$old"
+    else
+        echo "No installed version of this mod found, removing added files only."
     fi
-done
+fi
 
 (cd "$HERE/files" && find . -type f) | while read -r f; do
     rm -f "$TARGET/$f"

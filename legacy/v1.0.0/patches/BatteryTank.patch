@@ -1,0 +1,15 @@
+--- a/modules/dashboard/performance/BatteryTank.qml
++++ b/modules/dashboard/performance/BatteryTank.qml
+@@ -91,10 +91,10 @@
+                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
+                     return Tr.trCtx("Full", "battery state");
+ 
+-                if (contents.charging)
++                const s = contents.charging ? UPower.displayDevice.timeToFull : UPower.displayDevice.timeToEmpty;
++                if (contents.charging && s === 0)
+                     return Tr.trCtx("Charging", "battery state");
+ 
+-                const s = UPower.displayDevice.timeToEmpty;
+                 if (s === 0)
+                     return "...";
+ 

@@ -1,0 +1,2 @@
+modules/dashboard/performance/names.js
+services/UsageHistory.qml
