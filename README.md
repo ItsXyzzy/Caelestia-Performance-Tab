@@ -3,7 +3,8 @@
 A rework of the Performance tab in the [Caelestia](https://github.com/caelestia-dots/shell) dashboard.
 It's meant to work on any machine. If your hardware doesn't report something (no battery, no temp sensor, no GPU), that part hides instead of showing a dead bar or "N/A". I've only tested on my laptop running CachyOS
 
-![Performance tab](assets/screenshot.png)
+![Performance tab 1](assets/screenshot1.png)
+![Performance tab 2](assets/screenshot2.png)
 
 ## What's changed
 
