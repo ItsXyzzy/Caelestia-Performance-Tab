@@ -1,0 +1,44 @@
+--- a/modules/dashboard/Performance.qml
++++ b/modules/dashboard/Performance.qml
+@@ -1,4 +1,5 @@
+ import "performance"
++import "performance/names.js" as Names
+ import QtQuick
+ import QtQuick.Layouts
+ import Quickshell.Services.UPower
+@@ -14,6 +15,9 @@
+     implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
+     implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
+ 
++    Component.onCompleted: UsageHistory.refCount++
++    Component.onDestruction: UsageHistory.refCount--
++
+     Loader {
+         id: placeholder
+ 
+@@ -74,10 +78,11 @@
+                     sourceComponent: HeroCard {
+                         icon: "memory"
+                         label: Tr.tr("CPU")
+-                        subLabel: Cpu.name
++                        subLabel: Names.clean(Cpu.name)
+                         usage: Cpu.percentage
+                         temperature: Cpu.temperature
+                         accent: Colours.palette.m3primary
++                        history: UsageHistory.cpu
+ 
+                         ServiceRef {
+                             service: Cpu
+@@ -93,10 +98,11 @@
+                     sourceComponent: HeroCard {
+                         icon: "desktop_windows"
+                         label: Tr.tr("GPU")
+-                        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
++                        subLabel: Names.clean(Gpu.name) || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
+                         usage: Gpu.percentage
+                         temperature: Gpu.temperature
+                         accent: Colours.palette.m3secondary
++                        history: UsageHistory.gpu
+ 
+                         ServiceRef {
+                             service: Gpu

@@ -7,6 +7,10 @@ It's meant to work on any machine. If your hardware doesn't report something (no
 
 ## What's changed
 
+**Processes**
+- **Top processes.** An Overview/Processes toggle above the CPU/GPU cards swaps them for your top 5 processes, sorted by CPU or memory. The tab stays the same size.
+- **End a process.** Click the × next to one of your own processes, then the ✓ to confirm. Sends a normal terminate signal, so apps can close cleanly.
+
 **CPU & GPU cards**
 - **Temperature ring.** The ring around the icon shows temperature out of 100°C instead of the usage number. The ring and thermometer turn red past 90°C
 - **Usage history.** The old temperature bar is now a sparkline of recent usage
@@ -50,6 +54,7 @@ caelestia shell
 | Option | What it does |
 | --- | --- |
 | `--no-background` | Only record history while the Performance tab is open. Saves a little polling (and battery) when the dashboard is closed, but the graphs start empty each time |
+| `--no-processes` | Hide the Overview/Processes toggle and the process list |
 | `path/to/caelestia` | Install somewhere other than `~/.config/quickshell/caelestia` |
 
 ```sh
@@ -87,9 +92,12 @@ Reverts the patches and removes the added files. Pass the same path if you insta
 | `modules/dashboard/performance/BatteryTank.qml` | patched |
 | `modules/dashboard/performance/MemoryCard.qml` | patched |
 | `modules/dashboard/performance/names.js` | added |
+| `modules/dashboard/performance/ProcessCard.qml` | added |
 | `services/UsageHistory.qml` | added |
 | `services/SwapUsage.qml` | added |
+| `services/ProcessList.qml` | added |
 
 ## Known limitations
 
 - History starts the first time you open the Performance tab after logging in, not at login
+- Process CPU is a share of the whole CPU (like the CPU card), so it reads lower than per-core tools like btop

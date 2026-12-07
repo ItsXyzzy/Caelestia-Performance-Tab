@@ -1,44 +1,179 @@
 --- a/modules/dashboard/Performance.qml
 +++ b/modules/dashboard/Performance.qml
-@@ -1,4 +1,5 @@
+@@ -1,11 +1,14 @@
  import "performance"
 +import "performance/names.js" as Names
  import QtQuick
  import QtQuick.Layouts
  import Quickshell.Services.UPower
-@@ -14,6 +15,9 @@
++import Caelestia.Components
+ import Caelestia.Config
+ import Caelestia.I18n
+ import Caelestia.Services
+ import qs.components
++import qs.components.controls
+ import qs.services
+ 
+ Item {
+@@ -14,6 +17,11 @@
      implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
      implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
  
++    property bool showProcesses: false
++
 +    Component.onCompleted: UsageHistory.refCount++
 +    Component.onDestruction: UsageHistory.refCount--
 +
      Loader {
          id: placeholder
  
-@@ -74,10 +78,11 @@
-                     sourceComponent: HeroCard {
-                         icon: "memory"
-                         label: Tr.tr("CPU")
+@@ -63,46 +71,123 @@
+             spacing: Tokens.spacing.medium
+ 
+             RowLayout {
++                visible: ProcessList.enabled && (cpuCard.active || gpuCard.active)
+                 spacing: Tokens.spacing.medium
+-                visible: cpuCard.active || gpuCard.active
+ 
+-                WrappedLoader {
+-                    id: cpuCard
++                ButtonRow {
++                    spacing: Tokens.spacing.extraSmall
+ 
+-                    active: Config.dashboard.performance.showCpu
++                    TextButton {
++                        type: TextButton.Tonal
++                        text: Tr.tr("Overview")
++                        checked: !root.showProcesses
++                        onClicked: root.showProcesses = false
++                    }
+ 
+-                    sourceComponent: HeroCard {
+-                        icon: "memory"
+-                        label: Tr.tr("CPU")
 -                        subLabel: Cpu.name
-+                        subLabel: Names.clean(Cpu.name)
-                         usage: Cpu.percentage
-                         temperature: Cpu.temperature
-                         accent: Colours.palette.m3primary
-+                        history: UsageHistory.cpu
+-                        usage: Cpu.percentage
+-                        temperature: Cpu.temperature
+-                        accent: Colours.palette.m3primary
++                    TextButton {
++                        type: TextButton.Tonal
++                        text: Tr.tr("Processes")
++                        checked: root.showProcesses
++                        onClicked: root.showProcesses = true
++                    }
++                }
  
-                         ServiceRef {
-                             service: Cpu
-@@ -93,10 +98,11 @@
-                     sourceComponent: HeroCard {
-                         icon: "desktop_windows"
-                         label: Tr.tr("GPU")
+-                        ServiceRef {
+-                            service: Cpu
+-                        }
++                Item {
++                    Layout.fillWidth: true
++                }
++
++                ButtonRow {
++                    spacing: Tokens.spacing.extraSmall
++                    opacity: root.showProcesses ? 1 : 0
++                    visible: opacity > 0
++
++                    Behavior on opacity {
++                        Anim {}
++                    }
++
++                    TextButton {
++                        type: TextButton.Tonal
++                        // TRANSLATORS: sort processes by CPU usage
++                        text: Tr.trCtx("CPU", "process sort")
++                        checked: ProcessList.sortBy === "cpu"
++                        onClicked: ProcessList.sortBy = "cpu"
++                    }
++
++                    TextButton {
++                        type: TextButton.Tonal
++                        // TRANSLATORS: sort processes by memory usage
++                        text: Tr.trCtx("Memory", "process sort")
++                        checked: ProcessList.sortBy === "memory"
++                        onClicked: ProcessList.sortBy = "memory"
+                     }
+                 }
++            }
++
++            Item {
++                Layout.fillWidth: true
++                implicitHeight: heroRow.implicitHeight
++                visible: cpuCard.active || gpuCard.active
++
++                RowLayout {
++                    id: heroRow
++
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    spacing: Tokens.spacing.medium
++                    opacity: root.showProcesses ? 0 : 1
++                    enabled: !root.showProcesses
++
++                    Behavior on opacity {
++                        Anim {}
++                    }
+ 
+-                WrappedLoader {
+-                    id: gpuCard
++                    WrappedLoader {
++                        id: cpuCard
+ 
+-                    active: Config.dashboard.performance.showGpu && Gpu.type !== GpuType.None
++                        active: Config.dashboard.performance.showCpu
+ 
+-                    sourceComponent: HeroCard {
+-                        icon: "desktop_windows"
+-                        label: Tr.tr("GPU")
 -                        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
-+                        subLabel: Names.clean(Gpu.name) || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
-                         usage: Gpu.percentage
-                         temperature: Gpu.temperature
-                         accent: Colours.palette.m3secondary
-+                        history: UsageHistory.gpu
+-                        usage: Gpu.percentage
+-                        temperature: Gpu.temperature
+-                        accent: Colours.palette.m3secondary
++                        sourceComponent: HeroCard {
++                            icon: "memory"
++                            label: Tr.tr("CPU")
++                            subLabel: Names.clean(Cpu.name)
++                            usage: Cpu.percentage
++                            temperature: Cpu.temperature
++                            accent: Colours.palette.m3primary
++                            history: UsageHistory.cpu
++
++                            ServiceRef {
++                                service: Cpu
++                            }
++                        }
++                    }
++
++                    WrappedLoader {
++                        id: gpuCard
++
++                        active: Config.dashboard.performance.showGpu && Gpu.type !== GpuType.None
  
-                         ServiceRef {
-                             service: Gpu
+-                        ServiceRef {
+-                            service: Gpu
++                        sourceComponent: HeroCard {
++                            icon: "desktop_windows"
++                            label: Tr.tr("GPU")
++                            subLabel: Names.clean(Gpu.name) || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
++                            usage: Gpu.percentage
++                            temperature: Gpu.temperature
++                            accent: Colours.palette.m3secondary
++                            history: UsageHistory.gpu
++
++                            ServiceRef {
++                                service: Gpu
++                            }
+                         }
+                     }
+                 }
++
++                Loader {
++                    anchors.fill: parent
++                    active: root.showProcesses && ProcessList.enabled
++
++                    sourceComponent: ProcessCard {}
++                }
+             }
+ 
+             RowLayout {
