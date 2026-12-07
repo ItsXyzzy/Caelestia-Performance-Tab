@@ -8,7 +8,7 @@ It's meant to work on any machine. If your hardware doesn't report something (no
 ## What's changed
 
 **Processes**
-- **Top processes.** An Overview/Processes toggle above the CPU/GPU cards swaps them for your top 5 processes, sorted by CPU or memory. The tab stays the same size.
+- **Top processes.** An Overview/Processes toggle above the CPU/GPU cards swaps them for your top 5 processes, sorted by CPU or memory.
 - **End a process.** Click the × next to one of your own processes, then the ✓ to confirm. Sends a normal terminate signal, so apps can close cleanly.
 
 **CPU & GPU cards**
