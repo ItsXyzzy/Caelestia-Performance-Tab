@@ -1,0 +1,18 @@
+--- a/modules/dashboard/performance/NetworkCard.qml
++++ b/modules/dashboard/performance/NetworkCard.qml
+@@ -91,6 +91,15 @@
+                 }
+             }
+ 
++            StyledText {
++                anchors.top: parent.top
++                anchors.left: parent.left
++                text: Units.formatBytes(sparkline.smoothMax, true)
++                font: Tokens.font.body.small
++                color: Colours.palette.m3outline
++                visible: NetworkUsage.downloadBuffer.count >= 2
++            }
++
+             // "Collecting data" placeholder
+             StyledText {
+                 anchors.centerIn: parent

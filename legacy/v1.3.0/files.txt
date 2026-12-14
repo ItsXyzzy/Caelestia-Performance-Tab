@@ -1,0 +1,5 @@
+modules/dashboard/performance/ProcessCard.qml
+modules/dashboard/performance/names.js
+services/ProcessList.qml
+services/SwapUsage.qml
+services/UsageHistory.qml

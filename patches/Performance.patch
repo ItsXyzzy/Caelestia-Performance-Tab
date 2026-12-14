@@ -1,7 +1,6 @@
 --- a/modules/dashboard/Performance.qml
 +++ b/modules/dashboard/Performance.qml
-@@ -1,11 +1,14 @@
- import "performance"
+@@ -1,10 +1,13 @@
 +import "performance/names.js" as Names
  import QtQuick
  import QtQuick.Layouts
@@ -13,8 +12,8 @@
  import qs.components
 +import qs.components.controls
  import qs.services
+ import qs.modules.dashboard.performance
  
- Item {
 @@ -14,6 +17,11 @@
      implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
      implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
